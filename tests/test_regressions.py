@@ -22,6 +22,7 @@ SCRIPTS = os.path.join(os.path.dirname(HERE), "scripts")
 FIXTURE = os.path.join(HERE, "fixture")
 sys.path.insert(0, SCRIPTS)
 
+import diff_snapshot  # noqa: E402
 import scan_program  # noqa: E402
 
 
@@ -163,6 +164,34 @@ class ScanProgramTest(unittest.TestCase):
         self.assertEqual(idx["t.noise"]["tables"], ["TB_D", "TB_E"])  # 주석·'--' 문자열 무시
         self.assertEqual(idx["t.func"]["tables"], ["TB_F"])  # TABLE(...) 함수는 테이블 아님
         self.assertEqual(idx["t.sub"]["tables"], ["TB_G", "TB_H"])  # 서브쿼리 컬럼 K, V 오탐 없음
+
+
+class DiffProgramsTest(unittest.TestCase):
+
+    @staticmethod
+    def prog(**kv):
+        p = {"url": "/u/list.do", "http_method": "GET", "program_id": "UController#list",
+             "program_name": "목록", "view": "webapp/WEB-INF/jsp/u/list.jsp",
+             "source_file": "java/u/UController.java", "tables": ["TB_U"]}
+        p.update(kv)
+        return p
+
+    def diff(self, old, new):
+        ch = {"added": [], "changed": [], "removed": [], "level": "NONE"}
+        return diff_snapshot.diff_programs(old, new, ch)
+
+    def test_windows_backslash_paths_are_same(self):
+        old = [self.prog(view="webapp\\WEB-INF\\jsp\\u\\list.jsp",
+                         source_file="java\\u\\UController.java")]
+        ch = self.diff(old, [self.prog()])
+        self.assertEqual(ch["level"], "NONE")
+        self.assertEqual(ch["changed"], [])
+
+    def test_field_change_is_patch(self):
+        ch = self.diff([self.prog()], [self.prog(tables=["TB_U", "TB_V"])])
+        self.assertEqual(ch["level"], "PATCH")
+        self.assertEqual(ch["changed"][0]["target"], "GET /u/list.do")
+        self.assertEqual(ch["changed"][0]["detail"], "사용테이블: TB_U → TB_U,TB_V")
 
 
 class RunChangeDetectionTest(unittest.TestCase):

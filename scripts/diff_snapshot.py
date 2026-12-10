@@ -188,7 +188,9 @@ def _prog_key(p):
 
 def _prog_val(p, field):
     v = p.get(field)
-    return ",".join(v) if isinstance(v, list) else (v or "")
+    v = ",".join(v) if isinstance(v, list) else (v or "")
+    # 이전 버전이 Windows 에서 기록한 '\' 경로와 비교 호환 (구분자만 다르면 같은 값)
+    return v.replace("\\", "/")
 
 
 def diff_programs(old, new, ch):
