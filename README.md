@@ -36,8 +36,8 @@ mkdir -p <프로젝트루트>/docs/산출물
 cp templates/artifacts.yml <프로젝트루트>/docs/산출물/.artifacts.yml
 $EDITOR <프로젝트루트>/docs/산출물/.artifacts.yml
 
-# 2) 갱신 (비밀번호는 환경변수로만)
-ARTIFACTS_DB_PASSWORD='***' python3 scripts/run.py --root <프로젝트루트>
+# 2) 갱신 (비밀번호는 ARTIFACTS_DB_PASSWORD 환경변수로 미리 넣는다. 입력 방법은 SKILL.md 의 "DB 비밀번호")
+python scripts/run.py --root <프로젝트루트>      # macOS·Linux 는 python3
 ```
 
 | 옵션 | 설명 |
@@ -68,10 +68,10 @@ docs/산출물/
 ├── _snapshot.json                       # 다음 비교 기준 (스키마)
 ├── _program.json                        # 다음 비교 기준 (프로그램 목록)
 ├── CHANGELOG.md                         # 버전별 추가/변경/삭제
-├── kapex_테이블정의서_v1.2.0.xlsx
-├── kapex_컬럼정의서_v1.2.0.xlsx          # + 주석누락 시트
-├── kapex_코드정의서_v1.2.0.xlsx
-├── kapex_프로그램설명서_v1.2.0.xlsx      # + 미확인 시트
+├── myproject_테이블정의서_v1.2.0.xlsx
+├── myproject_컬럼정의서_v1.2.0.xlsx          # + 주석누락 시트
+├── myproject_코드정의서_v1.2.0.xlsx
+├── myproject_프로그램설명서_v1.2.0.xlsx      # + 미확인 시트
 ├── erd_v1.2.0.mmd                       # 40개 초과 시 도메인별 분할
 └── _history/v1.1.0/                     # 이전 산출물
 ```
