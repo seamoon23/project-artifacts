@@ -223,12 +223,12 @@ class RunChangeDetectionTest(unittest.TestCase):
         with open(self.cfg, encoding="utf-8") as f:
             return str(yaml.safe_load(f)["version"])
 
-    def run_py(self, *args):
-        env = dict(os.environ, PYTHONIOENCODING="utf-8",
+    def run_py(self, *args, encoding="utf-8", errors="replace"):
+        env = dict(os.environ, PYTHONIOENCODING=encoding,
                    TMPDIR=self.tmpdir, TEMP=self.tmpdir, TMP=self.tmpdir)
         p = subprocess.Popen([sys.executable, os.path.join(SCRIPTS, "run.py"), "--root", self.root]
                              + list(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
-        out = p.communicate()[0].decode("utf-8", "replace")
+        out = p.communicate()[0].decode("utf-8", errors)
         return p.returncode, out
 
     def state(self):
@@ -316,6 +316,20 @@ class RunChangeDetectionTest(unittest.TestCase):
             after.pop(fn)
         self.assertEqual(after, before)
         self.assertEqual(self.read(self.cfg), cfg_text)
+
+    def test_piped_output_on_korean_windows(self):
+        """기본 출력이 cp949 여도 '—' 에서 멈추지 않고, 하위 스크립트까지 UTF-8 로만 출력한다."""
+        cp949 = dict(encoding="cp949", errors="strict")
+        rc, out = self.run_py(**cp949)
+        self.assertEqual(rc, 0, out)
+        self.add_method("deleteUser", "/delete.do")
+        rc, out = self.run_py("--dry-run", **cp949)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("- 프로그램 `ALL /user/delete.do` — ", out)
+        self.set_cfg(source_root="no_such_dir")
+        rc, out = self.run_py("--dry-run", **cp949)
+        self.assertEqual(rc, 10, out)
+        self.assertIn("소스 스캔 0건", out)
 
 
 if __name__ == "__main__":

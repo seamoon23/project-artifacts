@@ -38,9 +38,21 @@ def save_config(path, cfg):
         yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 
 
+def setup_output():
+    """한글 Windows(cp949)에서 '—' 같은 문자를 출력하다 멈추지 않게 한다."""
+    for stream in (sys.stdout, sys.stderr):
+        try:                            # 파이프면 UTF-8, 콘솔이면 콘솔 인코딩을 유지
+            stream.reconfigure(**({"errors": "replace"} if stream.isatty()
+                                  else {"encoding": "utf-8", "errors": "replace"}))
+        except (AttributeError, ValueError):
+            pass
+
+
 def run(cmd):
     print("$", " ".join(str(c) for c in cmd if not str(c).startswith("--password")))
-    return subprocess.call([sys.executable] + cmd)
+    # 하위 스크립트도 같은 인코딩으로 출력한다 (한 출력에 인코딩이 섞이지 않게)
+    env = dict(os.environ, PYTHONIOENCODING="{}:replace".format(sys.stdout.encoding or "utf-8"))
+    return subprocess.call([sys.executable] + cmd, env=env)
 
 
 def count_programs(path):
@@ -198,4 +210,5 @@ def update(a, root, cfg_path, work=None):
 
 
 if __name__ == "__main__":
+    setup_output()
     sys.exit(main())
