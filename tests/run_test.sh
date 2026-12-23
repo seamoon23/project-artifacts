@@ -7,7 +7,7 @@ OUT="$FX/docs/산출물"
 
 echo "### 0. 초기화"
 rm -rf "$OUT/_history" "$OUT"/*.xlsx "$OUT"/erd_* "$OUT"/_snapshot*.json \
-       "$OUT/_program.json" "$OUT/_changes.json" "$OUT/CHANGELOG.md" 2>/dev/null || true
+       "$OUT"/_program*.json "$OUT/_changes.json" "$OUT/CHANGELOG.md" 2>/dev/null || true
 python3 - "$OUT/.artifacts.yml" <<'PY'
 import sys, yaml
 p = sys.argv[1]
@@ -60,5 +60,9 @@ print("  OK  URL 3건, 사용테이블·SQL ID·프로그램명 매칭 정확")
 PY
 
 git checkout -- "$FX/_raw/columns.csv" 2>/dev/null || true
+
+echo "### 5. 회귀 테스트 (동명 클래스·JSP, 콤마 조인, 소스 변경 감지, dry-run 무변경)"
+python3 -m unittest discover -s tests -p 'test_*.py' || { echo "FAIL: 회귀 테스트"; exit 1; }
+
 echo
 echo "전체 통과"
