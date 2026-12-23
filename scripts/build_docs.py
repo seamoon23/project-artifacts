@@ -11,7 +11,7 @@
 
 사용:
   python3 build_docs.py --snapshot _snapshot.json --program _program.json \
-      --project kapex --version 1.0.0 --outdir docs/산출물
+      --project myproject --version 1.0.0 --outdir docs/산출물
 """
 import argparse
 import json

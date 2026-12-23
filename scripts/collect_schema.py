@@ -8,7 +8,7 @@
 사용:
   ARTIFACTS_DB_PASSWORD=xxx python3 collect_schema.py \
       --vendor mariadb --host 10.0.0.5 --port 3306 --user readonly \
-      --schema kapex --exclude "TMP_%,BAK_%" --out _snapshot.json
+      --schema myproject --exclude "TMP_%,BAK_%" --out _snapshot.json
 """
 import argparse
 import fnmatch

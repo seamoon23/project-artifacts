@@ -1,7 +1,7 @@
 # 프로젝트 산출물 설정  →  <프로젝트루트>/docs/산출물/.artifacts.yml 로 복사해 사용
 # 비밀번호는 여기에 쓰지 않는다. 실행 시 환경변수 ARTIFACTS_DB_PASSWORD 로 전달.
 
-project: kapex
+project: myproject
 version: 0.0.0            # 마지막 발행 버전 (스크립트가 자동 갱신)
 source_root: .            # 소스 스캔 시작 경로 (루트 기준 상대)
 
@@ -10,7 +10,7 @@ db:
   host: 127.0.0.1
   port: 3306
   user: readonly
-  schema: kapex           # Oracle 은 OWNER, Cubrid 는 DB명
+  schema: myproject       # Oracle 은 OWNER, Cubrid 는 DB명
   # service: ORCLPDB1     # Oracle 서비스명 (host/port 대신 dsn 직접 지정도 가능)
   # dsn: jdbc:cubrid:host:33000:db:::
   # jdbc_jar: ./lib/cubrid_jdbc.jar

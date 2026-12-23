@@ -10,9 +10,9 @@ description: 프로젝트 폴더에서 SI 표준 산출물(ERD, 테이블정의�
 
 ## 스크립트 위치
 
-`https://github.com/seamoon23/project-artifacts` (로컬 클론: `~/git/project-artifacts`).
-없으면 먼저 clone 하고 `pip install openpyxl PyYAML` + 벤더 드라이버를 설치한다.
-아래 `<스킬경로>` 는 그 클론 디렉터리를 가리킨다.
+아래 `<스킬경로>` 는 **이 `SKILL.md` 가 있는 폴더의 절대 경로**다. 그 안에 `scripts/` 가 없으면
+`https://github.com/seamoon23/project-artifacts` 를 clone 한 폴더를 쓴다.
+`openpyxl`, `PyYAML` 과 벤더 드라이버가 필요하다. 없으면 설치해도 되는지 먼저 묻는다.
 
 ## 실행
 
@@ -22,19 +22,40 @@ cp <스킬경로>/templates/artifacts.yml <프로젝트루트>/docs/산출물/.a
 # 편집: project, db.vendor/host/port/user/schema, code_table, exclude
 
 # 갱신 (표준 경로)
-ARTIFACTS_DB_PASSWORD='***' python3 <스킬경로>/scripts/run.py --root <프로젝트루트>
+python <스킬경로>/scripts/run.py --root <프로젝트루트>
 
-python3 scripts/run.py --root <루트> --dry-run      # 변경 내역만 출력, 산출물 폴더 무변경
-python3 scripts/run.py --root <루트> --skip-db      # 기존 스냅샷으로 문서만 재생성
+python <스킬경로>/scripts/run.py --root <루트> --dry-run      # 변경 내역만 출력, 산출물 폴더 무변경
+python <스킬경로>/scripts/run.py --root <루트> --skip-db      # 기존 스냅샷으로 문서만 재생성
 ```
+
+`python` 이 없으면 macOS·Linux 는 `python3`, Windows 는 `py` 를 쓴다.
+Windows 의 `python3` 은 Microsoft Store 안내만 띄우는 빈 명령일 수 있다.
+
+### DB 비밀번호
+
+비밀번호는 `ARTIFACTS_DB_PASSWORD` 환경변수로만 받는다. **대화에서 비밀번호를 묻거나, 명령줄에 값을 적지 않는다** —
+대화 기록과 셸 기록에 남는다. 변수가 비어 있으면 아래 명령을 안내하고, 사용자가 자기 터미널에서 입력하게 한다.
+
+```powershell
+# Windows PowerShell — 입력한 글자는 화면과 기록에 남지 않는다
+$s = Read-Host 'DB 비밀번호' -AsSecureString; $env:ARTIFACTS_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $s).Password
+```
+
+```bash
+# macOS · Linux · Git Bash
+read -rs ARTIFACTS_DB_PASSWORD && export ARTIFACTS_DB_PASSWORD
+```
+
+환경변수는 입력한 터미널과 그 터미널에서 실행한 프로그램에만 보인다. 같은 터미널에서 AI 를 실행하거나,
+AI 를 다른 곳에서 쓰고 있으면 갱신 명령을 사용자가 그 터미널에서 직접 실행하고 결과만 붙여 준다.
 
 종료코드: `0` 갱신함 / `10` 변경 없음(정상) / `1` 오류.
 **`10` 이면 "변경 없음(현재 vX.Y.Z)" 만 보고하고 끝낸다.** 파일을 다시 쓰지 않는다.
 
 ## 실행 위치
 
-DB가 사내망이면 클라우드에서 접속 불가하다. **사용자 컴퓨터의 셸(device_bash)에서 실행**한다.
-사용 가능한 첫 번째 수단을 쓴다 — `which` 로 확인:
+DB가 사내망이면 클라우드에서 접속 불가하다. **DB 에 접속되는 사용자 컴퓨터의 셸에서 실행**한다.
+사용 가능한 첫 번째 수단을 쓴다:
 
 1. Python 드라이버: `pymysql`(mariadb/mysql) · `oracledb`(oracle) · `jaydebeapi`+JDBC jar(cubrid)
 2. 드라이버 설치가 막혔으면 CLI(`mysql`, `sqlplus`, `csql`)로 메타데이터를 CSV 추출 후
@@ -42,7 +63,7 @@ DB가 사내망이면 클라우드에서 접속 불가하다. **사용자 컴퓨
 3. 그것도 불가하면 `collect_schema.py` 의 SQL을 사용자에게 제시하고
    `docs/산출물/_raw/{tables,columns,codes}.csv` 로 받는다
 
-`openpyxl`, `PyYAML` 이 없으면 설치한다. 로컬 설치가 전부 막힌 경우에만 소스를 클라우드로 스테이징해 처리한다.
+로컬 설치가 전부 막혔으면 거기서 멈추고 알린다. 소스나 DB 정보를 다른 곳으로 보내 처리하지 않는다.
 
 ## 산출물
 
